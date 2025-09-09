@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { ActivatedRoute } from '@angular/router';
 import { CustomizationService } from './service/customization.service';
 import Swal from 'sweetalert2';
+import { ProductServicesService } from '../../admin-panel/pages/service-category/product-services/service/product-services.service';
 
 @Component({
   selector: 'app-customization-form',
@@ -13,7 +14,19 @@ import Swal from 'sweetalert2';
   styleUrl: './customization-form.component.scss'
 })
 export class CustomizationFormComponent implements OnInit {
+
   enquiryForm!: FormGroup;
+  serviceDetails:any;
+  // some UI state
+  otherSiteChecked = false;
+  otherPurposeChecked = false;
+  serviceOtherChecked = false;
+  serviceId: string = '';
+  images: File[] = [];
+  previewImages: any[] = [];
+  imageLimitExceeded = false;
+
+
   emirates = ['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah'];
 
   spaceTypes = [
@@ -33,29 +46,23 @@ export class CustomizationFormComponent implements OnInit {
   ];
 
 
-  // some UI state
-  otherSiteChecked = false;
-  otherPurposeChecked = false;
-  serviceOtherChecked = false;
-  serviceId:string = '';
-  images: File[] = [];
-  previewImages: any[] = [];
-  imageLimitExceeded = false;
-
 
   constructor(
     private fb: FormBuilder,
+    private productService: ProductServicesService,
     private _activatedRoute: ActivatedRoute,
     private customizationService: CustomizationService
   ) { }
 
 
   ngOnInit() {
-    this._activatedRoute.params.subscribe((data:any)=>{
+    this._activatedRoute.params.subscribe((data: any) => {
       console.log(data?.id);
       this.serviceId = data?.id;
+       this.serviceDetail(data?.id);
     })
 
+    
 
     this.enquiryForm = this.fb.group({
       fullName: ['', Validators.required],
@@ -87,6 +94,13 @@ export class CustomizationFormComponent implements OnInit {
     });
   }
 
+  serviceDetail(id:string){
+    this.productService.getService(id)
+    .subscribe((res:any)=>{
+      console.log(res);
+      this.serviceDetails = res?.data;
+    })
+  }
 
 
   crops = {
@@ -207,15 +221,15 @@ export class CustomizationFormComponent implements OnInit {
 
 
     this.customizationService.submitCustomizationForm(this.enquiryForm.value).subscribe(
-      (response:any) => {
+      (response: any) => {
         console.log('Form submitted successfully', response);
-        if(response && response.success) {
-        Swal.fire({
-          title: 'Success',
-          text: response?.message,
-          icon: 'success',
-          confirmButtonText: 'OK'
-        });
+        if (response && response.success) {
+          Swal.fire({
+            title: 'Success',
+            text: response?.message,
+            icon: 'success',
+            confirmButtonText: 'OK'
+          });
         }
         this.enquiryForm.reset();
         this.previewImages = [];
