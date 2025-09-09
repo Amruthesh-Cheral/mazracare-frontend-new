@@ -36,7 +36,7 @@ export class ContactComponent {
         next: (res:any) => {
           console.log('Form submitted successfully', res);
           Swal.fire({
-            title: 'Success',
+            title: 'Thanks for sharing the details,our team will get in touch with you soon',
             text: res?.message,
             icon: 'success',
             confirmButtonText: 'OK'
